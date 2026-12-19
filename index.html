@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142b4a">
+  <title>Mukure Ward | Bursary Application</title>
+  <link rel="stylesheet" href="index.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="index.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-mark" aria-hidden="true">MW</div>
+      <div class="brand-copy">
+        <span class="eyebrow">MUKURE WARD</span>
+        <strong>Bursary Application Portal</strong>
+        <span class="header-subtitle">Education support application</span>
+      </div>
+      <span class="secure-label"><span class="secure-dot"></span> Application portal</span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro">
+      <div>
+        <p class="eyebrow intro-eyebrow">STUDENT SUPPORT</p>
+        <h1>Bursary Application Form</h1>
+        <p class="intro-text">Complete the form below and attach the required identification document. Please review your details before submitting.</p>
+      </div>
+      <div class="application-note"><strong>Before you begin</strong><span>Fields marked with <b>*</b> are mandatory.</span></div>
+    </section>
+
+    <form id="bursaryForm" action="submit.php" method="post" enctype="multipart/form-data" novalidate>
+      <section class="form-card">
+        <div class="section-heading"><span class="section-number">01</span><div><h2>Applicant information</h2><p>Enter your personal and contact details.</p></div></div>
+        <div class="form-grid">
+          <div class="field full-width"><label for="fullName">Full name <span>*</span></label><input type="text" id="fullName" name="fullName" placeholder="Surname, Last name, First name" autocomplete="name" required></div>
+          <div class="field"><label for="email">Email address <span>*</span></label><input type="email" id="email" name="email" placeholder="name@example.com" autocomplete="email" required></div>
+          <div class="field"><label for="phone">Phone number <span>*</span></label><input type="tel" id="phone" name="phone" placeholder="e.g. 0712345678" maxlength="15" autocomplete="tel" required></div>
+          <div class="field"><label for="date">Application date <span>*</span></label><input type="date" id="date" name="date" required></div>
+        </div>
+      </section>
+
+      <section class="form-card">
+        <div class="section-heading"><span class="section-number">02</span><div><h2>Location details</h2><p>Select your location and ward.</p></div></div>
+        <div class="form-grid">
+          <div class="field"><label for="location">Location <span>*</span></label><select id="location" name="location" required><option value="">Select location</option><option value="Kiine North">Kiine North</option><option value="Kiine South">Kiine South</option><option value="Mukure">Mukure</option><option value="Mwerua">Mwerua</option></select></div>
+          <div class="field"><label for="ward">Ward <span>*</span></label><select id="ward" name="ward" required disabled><option value="">Select location first</option><option value="Gacharu">Gacharu</option><option value="Karima">Karima</option><option value="Kathaka">Kathaka</option><option value="Kariti">Kariti</option><option value="Kiine">Kiine</option><option value="Mukure">Mukure</option><option value="Mwerua">Mwerua</option></select><small class="field-help">Choose a location to enable the ward list.</small></div>
+        </div>
+      </section>
+
+      <section class="form-card">
+        <div class="section-heading"><span class="section-number">03</span><div><h2>School information</h2><p>Provide details of the institution you attend.</p></div></div>
+        <div class="form-grid">
+          <div class="field"><label for="nameofinstitution">Name of institution <span>*</span></label><input type="text" id="nameofinstitution" name="institution" placeholder="Institution name" required></div>
+          <div class="field"><label for="AdmissionNumber">Admission number <span>*</span></label><input type="text" id="AdmissionNumber" name="admissionNumber" placeholder="Your admission number" required></div>
+        </div>
+      </section>
+
+      <section class="form-card">
+        <div class="section-heading"><span class="section-number">04</span><div><h2>Supporting documents</h2><p>Upload clear copies of the requested documents.</p></div></div>
+        <div class="upload-grid">
+          <div class="upload-field required-upload"><label for="nationalId">National ID <span class="required-tag">MANDATORY *</span></label><div class="upload-control"><input type="file" id="nationalId" name="nationalId" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required><span class="upload-hint">PDF, JPG or PNG · Maximum 5 MB</span></div></div>
+          <div class="upload-field"><label for="votersCard">Voters card <span class="optional-tag">OPTIONAL</span></label><div class="upload-control"><input type="file" id="votersCard" name="votersCard" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><span class="upload-hint">PDF, JPG or PNG · Maximum 5 MB</span></div></div>
+        </div>
+        <p class="privacy-note">Only upload documents that belong to the applicant. Keep your original documents safe.</p>
+      </section>
+
+      <div class="form-actions"><p>Check that all information is correct before submitting.</p><button type="submit" id="submitBtn"><span>Submit application</span><span aria-hidden="true">→</span></button></div>
+      <div id="statusMessage" class="status-message" role="status" aria-live="polite" hidden></div>
+    </form>
+
+    <section id="downloadPanel" class="download-panel" hidden>
+      <div class="download-icon" aria-hidden="true">↓</div><div><h2>Application submitted</h2><p>Your application was received. Download a PDF copy for your records.</p></div><button type="button" id="downloadBtn" class="secondary-button">Download application PDF</button>
+    </section>
+    <footer class="page-footer">Mukure Ward Bursary Application Portal <span>•</span> Please ensure all details provided are accurate.</footer>
+  </main>
+</body>
+</html>

@@ -5,6 +5,11 @@ $dbname = 'mukure_bursary';
 $username = 'root';
 $password = '';
 
+// Admin login for admin.php. Change the username and replace the password hash before going live.
+// Default password for this starter hash is: Admin@12345
+const ADMIN_USERNAME = 'admin';
+const ADMIN_PASSWORD_HASH = '$2y$12$8Gb.HpgzlWUvRVNOYBCbRu6evck.mwWy1d4a2vxnGXtnD.doilqFC';
+
 try {
     $pdo = new PDO(
         "mysql:host={$host};dbname={$dbname};charset=utf8mb4",

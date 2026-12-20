@@ -3,7 +3,8 @@ MUKURE WARD BURSARY APPLICATION - SETUP
 FILES
 - index.html, index.css, index.js: applicant-facing form and design.
 - submit.php: validates and saves submissions and uploaded documents.
-- config.php: MySQL connection settings.
+- admin.php: password-protected admin panel to view applicants and export Excel.
+- config.php: MySQL connection settings and admin login settings.
 - database.sql: creates the database and applications table.
 - uploads/: stores uploaded ID documents; direct web access is denied by .htaccess.
 
@@ -23,6 +24,12 @@ LOCAL SETUP WITH XAMPP
 LIVE HOSTING
 Upload all files to a PHP-enabled hosting account, create a MySQL database and database user in the hosting control panel, import database.sql, then update config.php with the hosting database credentials. Ensure uploaded documents are stored outside the public web root where possible; otherwise retain server rules that deny direct access to uploads. Use HTTPS.
 
+ADMIN PANEL
+- Open /admin.php and sign in.
+- Default starter credentials: username "admin", password "Admin@12345" (configured in config.php as a password hash).
+- Change ADMIN_USERNAME and ADMIN_PASSWORD_HASH in config.php before going live.
+- The "Export to Excel" button downloads an Excel-compatible .xls file containing all applicant records.
+
 BEHAVIOUR
 - National ID is mandatory; voters card is optional.
 - Each upload accepts PDF, JPG or PNG up to 5 MB. PHP also checks actual MIME type.
@@ -31,6 +38,7 @@ BEHAVIOUR
 
 SECURITY / PRODUCTION NOTES
 - Do not publish database credentials or make config.php downloadable. Keep PHP execution enabled only where required.
+- Change the default admin password before deployment and use HTTPS so login credentials are protected in transit.
 - Restrict database access to the application host and create a database user with only the required privileges.
-- Add a privacy notice, retention policy, administrator authentication, audit logging, backups, and any required consent/legal basis before collecting real applicant identity documents. Consider storing uploads outside the public web root.
-- This starter implementation does not include an administrator dashboard, applicant login, email notifications, or an application editing workflow.
+- Add a privacy notice, retention policy, stronger admin access controls (IP allowlist/2FA), audit logging, backups, and any required consent/legal basis before collecting real applicant identity documents. Consider storing uploads outside the public web root.
+- This starter implementation does not include applicant login, email notifications, or an application editing workflow.

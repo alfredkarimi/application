@@ -10,23 +10,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const today = new Date();
   const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  document.getElementById('date').value = localToday;
-  document.getElementById('date').max = localToday;
+  const dateInput = document.getElementById('date');
+  dateInput.value = localToday;
+  dateInput.max = localToday;
 
   locationSelect.addEventListener('change', () => {
     wardSelect.disabled = !locationSelect.value;
-    if (!locationSelect.value) {
-      wardSelect.value = '';
-      wardSelect.options[0].textContent = 'Select location first';
-    } else {
-      wardSelect.options[0].textContent = 'Select ward';
-    }
+    wardSelect.value = '';
+    wardSelect.options[0].textContent = locationSelect.value ? 'Select ward' : 'Select location first';
   });
 
   function showMessage(message, type) {
     statusMessage.textContent = message;
     statusMessage.className = `status-message ${type}`;
     statusMessage.hidden = false;
+  }
+
+  function setSubmitting(isSubmitting) {
+    submitBtn.disabled = isSubmitting;
+    submitBtn.querySelector('.btn-text').textContent = isSubmitting ? 'Submitting application…' : 'Submit application';
   }
 
   function validateFiles() {
@@ -58,8 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const fileError = validateFiles();
     if (fileError) { showMessage(fileError, 'error'); return; }
 
-    submitBtn.disabled = true;
-    submitBtn.querySelector('span').textContent = 'Submitting…';
+    setSubmitting(true);
     try {
       const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } });
       const result = await response.json();
@@ -70,10 +71,9 @@ document.addEventListener('DOMContentLoaded', () => {
       downloadPanel.hidden = false;
       downloadPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (error) {
-      showMessage(error.message || 'A network error occurred. Please try again.', 'error');
+      showMessage(error.message || 'A network error occurred. Please check your connection and try again.', 'error');
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.querySelector('span').textContent = 'Submit application';
+      setSubmitting(false);
     }
   });
 
@@ -86,24 +86,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
-    doc.setFillColor(20, 43, 74); doc.rect(0, 0, pageWidth, 38, 'F');
+    doc.setFillColor(22, 58, 92); doc.rect(0, 0, pageWidth, 38, 'F');
+    doc.setFillColor(216, 168, 90); doc.rect(0, 38, pageWidth, 2, 'F');
     doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(17);
-    doc.text('MUKURE WARD', 18, 16); doc.setFontSize(12); doc.text('BURSARY APPLICATION - APPLICANT COPY', 18, 27);
-    doc.setTextColor(35, 52, 73); doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+    doc.text('MUKURE WARD', 18, 16); doc.setFontSize(11); doc.setFont('helvetica', 'normal');
+    doc.text('Bursary Application — Applicant Copy', 18, 27);
+    doc.setTextColor(31, 50, 71); doc.setFontSize(11);
     const rows = [
       ['Application reference', submittedData.reference], ['Full name', submittedData.fullName], ['Email address', submittedData.email],
       ['Phone number', submittedData.phone], ['Application date', submittedData.date], ['Location', submittedData.location],
       ['Ward', submittedData.ward], ['Institution', submittedData.institution], ['Admission number', submittedData.admissionNumber]
     ];
-    let y = 53;
+    let y = 56;
     rows.forEach(([label, value]) => {
-      doc.setFont('helvetica', 'bold'); doc.text(`${label}:`, 18, y);
-      doc.setFont('helvetica', 'normal');
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(70, 90, 112); doc.text(`${label}:`, 18, y);
+      doc.setFont('helvetica', 'normal'); doc.setTextColor(31, 50, 71);
       const lines = doc.splitTextToSize(String(value || '-'), 105);
       doc.text(lines, 72, y);
       y += Math.max(10, lines.length * 6 + 3);
     });
-    doc.setDrawColor(197, 164, 94); doc.line(18, y + 5, pageWidth - 18, y + 5);
+    doc.setDrawColor(216, 168, 90); doc.line(18, y + 5, pageWidth - 18, y + 5);
     doc.setFontSize(9); doc.setTextColor(110, 122, 136);
     doc.text('This is a copy of the information submitted by the applicant.', 18, y + 14);
     doc.text('Keep this document for your records. Supporting documents are not embedded in this PDF.', 18, y + 21);

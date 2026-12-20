@@ -168,11 +168,17 @@
       </section>
 
       <div class="form-actions">
-        <p class="actions-note">Please review your details before submitting. You will receive a reference number and a PDF copy.</p>
-        <button type="submit" id="submitBtn">
-          <span class="btn-text">Submit application</span>
-          <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </button>
+        <p class="actions-note">Please review your details before submitting. You can download a copy for your records, then submit for review.</p>
+        <div class="action-buttons">
+          <button type="button" id="downloadCopyBtn" class="secondary-action-btn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 19h14"/></svg>
+            <span>Download copy</span>
+          </button>
+          <button type="submit" id="submitBtn">
+            <span class="btn-text">Submit application</span>
+            <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
       </div>
       <div id="statusMessage" class="status-message" role="status" aria-live="polite" hidden></div>
     </form>

@@ -17,9 +17,16 @@ CREATE TABLE IF NOT EXISTS applications (
   admission_number VARCHAR(100) NOT NULL,
   national_id_file VARCHAR(255) NOT NULL,
   voters_card_file VARCHAR(255) NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+  reviewed_at TIMESTAMP NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_applications_reference (reference_no),
   KEY idx_applications_name (full_name),
-  KEY idx_applications_created (created_at)
+  KEY idx_applications_created (created_at),
+  KEY idx_applications_status (status)
 ) ENGINE=InnoDB;
+
+-- For existing installations, run:
+-- ALTER TABLE applications ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'Pending' AFTER voters_card_file;
+-- ALTER TABLE applications ADD COLUMN reviewed_at TIMESTAMP NULL DEFAULT NULL AFTER status;

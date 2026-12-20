@@ -424,7 +424,7 @@ select:disabled{
 .form-actions{
   display:flex;
   justify-content:space-between;
-  align-items:center;
+  align-items:flex-end;
   gap:24px;
   padding:10px 4px 0;
   margin-top:4px;
@@ -433,8 +433,15 @@ select:disabled{
   margin:0;
   font-size:13px;
   color:var(--ink-soft);
-  max-width:460px;
+  max-width:420px;
   line-height:1.7;
+}
+.action-buttons{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
 }
 .form-actions button, .secondary-button{
   border:0;
@@ -459,6 +466,19 @@ select:disabled{
   filter:brightness(1.03);
 }
 .form-actions button:active, .secondary-button:active{transform:translateY(0)}
+.secondary-action-btn{
+  background:#fff;
+  color:var(--navy);
+  border:1px solid #b9cada;
+  box-shadow:none;
+  gap:10px;
+}
+.secondary-action-btn:hover{
+  background:#f5f9fc;
+  border-color:#8ea8bf;
+  box-shadow:0 4px 10px rgba(22,58,92,.08);
+  filter:none;
+}
 button:disabled{
   opacity:.7;
   cursor:wait;
@@ -561,7 +581,8 @@ button:disabled{
   .form-grid,.upload-grid{grid-template-columns:1fr}
   .full-width{grid-column:auto}
   .form-actions{flex-direction:column; align-items:stretch}
-  .form-actions button{justify-content:center; width:100%}
+  .action-buttons{flex-direction:column; width:100%}
+  .form-actions button,.action-buttons .secondary-action-btn{justify-content:center; width:100%}
   .download-panel{flex-wrap:wrap; padding:20px}
   .download-copy{min-width:calc(100% - 70px)}
   .secondary-button{width:100%; justify-content:center}

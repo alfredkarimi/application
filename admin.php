@@ -35,9 +35,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
 }
 
 $loggedIn = !empty($_SESSION['admin_logged_in']);
+$flash = '';
+$hasStatus = false;
+if ($loggedIn) {
+    try { $pdo->query('SELECT status FROM applications LIMIT 1'); $hasStatus = true; } catch (Throwable $e) { $hasStatus = false; }
+}
+
+if ($loggedIn && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
+    $ref = trim((string)($_POST['reference_no'] ?? ''));
+    $status = trim((string)($_POST['status'] ?? ''));
+    $allowed = ['Pending', 'Approved', 'Rejected'];
+    if (!$hasStatus) {
+        $_SESSION['flash'] = 'Status column is missing. Run the ALTER TABLE commands in database.sql first.';
+    } elseif ($ref !== '' && in_array($status, $allowed, true)) {
+        $stmt = $pdo->prepare('UPDATE applications SET status = :status, reviewed_at = CASE WHEN :status2 = "Pending" THEN NULL ELSE CURRENT_TIMESTAMP END WHERE reference_no = :ref');
+        $stmt->execute([':status' => $status, ':status2' => $status, ':ref' => $ref]);
+        $_SESSION['flash'] = "Application {$ref} marked as {$status}.";
+    } else {
+        $_SESSION['flash'] = 'Invalid status update request.';
+    }
+    header('Location: admin.php');
+    exit;
+}
+if ($loggedIn && isset($_SESSION['flash'])) { $flash = (string)$_SESSION['flash']; unset($_SESSION['flash']); }
 
 if ($loggedIn && $action === 'export') {
-    $stmt = $pdo->query('SELECT reference_no, full_name, email, phone, application_date, location, ward, institution, admission_number, national_id_file, voters_card_file, created_at FROM applications ORDER BY created_at DESC, id DESC');
+    $select = $hasStatus
+        ? 'SELECT reference_no, full_name, email, phone, application_date, location, ward, institution, admission_number, status, reviewed_at, national_id_file, voters_card_file, created_at FROM applications ORDER BY created_at DESC, id DESC'
+        : 'SELECT reference_no, full_name, email, phone, application_date, location, ward, institution, admission_number, national_id_file, voters_card_file, created_at FROM applications ORDER BY created_at DESC, id DESC';
+    $stmt = $pdo->query($select);
     $rows = $stmt->fetchAll();
     $filename = 'mukure_bursary_applications_' . date('Y-m-d_His') . '.xls';
     header('Content-Type: application/vnd.ms-excel; charset=utf-8');
@@ -53,12 +79,17 @@ if ($loggedIn && $action === 'export') {
     echo '<h3>Mukure Ward Bursary Applications</h3>';
     echo '<p>Exported: ' . h(date('Y-m-d H:i:s')) . '</p>';
     echo '<table><thead><tr>';
-    $headers = ['Reference No', 'Full Name', 'Email', 'Phone', 'Application Date', 'Location', 'Ward', 'Institution', 'Admission Number', 'National ID File', 'Voter Card File', 'Submitted At'];
+    $headers = $hasStatus
+        ? ['Reference No', 'Full Name', 'Email', 'Phone', 'Application Date', 'Location', 'Ward', 'Institution', 'Admission Number', 'Status', 'Reviewed At', 'National ID File', 'Voter Card File', 'Submitted At']
+        : ['Reference No', 'Full Name', 'Email', 'Phone', 'Application Date', 'Location', 'Ward', 'Institution', 'Admission Number', 'National ID File', 'Voter Card File', 'Submitted At'];
     foreach ($headers as $col) echo '<th>' . h($col) . '</th>';
     echo '</tr></thead><tbody>';
+    $keys = $hasStatus
+        ? ['reference_no','full_name','email','phone','application_date','location','ward','institution','admission_number','status','reviewed_at','national_id_file','voters_card_file','created_at']
+        : ['reference_no','full_name','email','phone','application_date','location','ward','institution','admission_number','national_id_file','voters_card_file','created_at'];
     foreach ($rows as $r) {
         echo '<tr>';
-        foreach (['reference_no','full_name','email','phone','application_date','location','ward','institution','admission_number','national_id_file','voters_card_file','created_at'] as $k) {
+        foreach ($keys as $k) {
             $val = (string)($r[$k] ?? '');
             // prevent Excel formula injection
             if ($val !== '' && preg_match('/^[=\+\-@]/', $val)) $val = "'" . $val;
@@ -66,16 +97,25 @@ if ($loggedIn && $action === 'export') {
         }
         echo '</tr>';
     }
-    if (!$rows) echo '<tr><td colspan="12">No applications found.</td></tr>';
+    if (!$rows) echo '<tr><td colspan="' . count($headers) . '">No applications found.</td></tr>';
     echo '</tbody></table></body></html>';
     exit;
 }
 
 $applications = [];
 $total = 0;
+$approved = 0;
+$pending = 0;
 if ($loggedIn) {
     $total = (int)$pdo->query('SELECT COUNT(*) FROM applications')->fetchColumn();
-    $stmt = $pdo->query('SELECT reference_no, full_name, email, phone, application_date, location, ward, institution, admission_number, national_id_file, voters_card_file, created_at FROM applications ORDER BY created_at DESC, id DESC LIMIT 500');
+    if ($hasStatus) {
+        $approved = (int)$pdo->query("SELECT COUNT(*) FROM applications WHERE status = 'Approved'")->fetchColumn();
+        $pending = (int)$pdo->query("SELECT COUNT(*) FROM applications WHERE status = 'Pending' OR status IS NULL OR status = ''")->fetchColumn();
+        $stmt = $pdo->query('SELECT reference_no, full_name, email, phone, application_date, location, ward, institution, admission_number, status, reviewed_at, national_id_file, voters_card_file, created_at FROM applications ORDER BY created_at DESC, id DESC LIMIT 500');
+    } else {
+        $pending = $total;
+        $stmt = $pdo->query("SELECT reference_no, full_name, email, phone, application_date, location, ward, institution, admission_number, 'Pending' AS status, NULL AS reviewed_at, national_id_file, voters_card_file, created_at FROM applications ORDER BY created_at DESC, id DESC LIMIT 500");
+    }
     $applications = $stmt->fetchAll();
 }
 ?>
@@ -124,6 +164,18 @@ if ($loggedIn) {
     .login-card .field{margin-bottom:16px}
     .login-card .btn-primary{width:100%;justify-content:center;margin-top:8px}
     .alert{padding:12px 14px;border-radius:10px;background:#fdeeee;color:#a83f3f;border:1px solid #f2cdcd;font-size:14px;margin-bottom:18px}
+    .flash{padding:12px 14px;border-radius:10px;background:#ecf7f2;color:#1f7a57;border:1px solid #cde8d9;font-size:14px;margin-bottom:18px}
+    .status-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+    .status-pending{background:#fff6df;color:#9a6700;border:1px solid #f2dfae}
+    .status-approved{background:#eaf7f1;color:#1f7a57;border:1px solid #cde8d9}
+    .status-rejected{background:#fdeeee;color:#b54848;border:1px solid #f2cdcd}
+    .row-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .inline-form{margin:0}
+    .btn-mini{border:1px solid transparent;border-radius:7px;padding:7px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+    .btn-approve{background:#eaf7f1;color:#1f7a57;border-color:#bfe0cd}
+    .btn-approve:hover{background:#dff1e8}
+    .btn-reject{background:#fff5f5;color:#b54848;border-color:#efcdcd}
+    .btn-reject:hover{background:#fdecec}
     .admin-note{margin-top:14px;font-size:12px;color:#728397;line-height:1.7}
     @media (max-width:700px){.admin-shell{padding:24px 16px}.admin-top{flex-direction:column}.admin-actions{width:100%}.admin-actions .btn{flex:1;justify-content:center}}
   </style>
@@ -184,18 +236,24 @@ if ($loggedIn) {
         </div>
       </div>
 
+      <?php if ($flash): ?><div class="flash"><?php echo h($flash); ?></div><?php endif; ?>
+
       <div class="stats">
         <div class="stat">
           <span class="stat-label">Total applications</span>
           <div class="stat-value"><?php echo number_format($total); ?></div>
         </div>
         <div class="stat">
-          <span class="stat-label">Showing</span>
-          <div class="stat-value"><?php echo number_format(count($applications)); ?></div>
+          <span class="stat-label">Pending</span>
+          <div class="stat-value"><?php echo number_format($pending); ?></div>
         </div>
         <div class="stat">
-          <span class="stat-label">Export format</span>
-          <div class="stat-value" style="font-size:22px;margin-top:6px">Excel (.xls)</div>
+          <span class="stat-label">Approved</span>
+          <div class="stat-value"><?php echo number_format($approved); ?></div>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Showing</span>
+          <div class="stat-value"><?php echo number_format(count($applications)); ?></div>
         </div>
       </div>
 
@@ -203,7 +261,7 @@ if ($loggedIn) {
         <div class="table-head">
           <div>
             <h2>Submitted applications</h2>
-            <p>Most recent submissions appear first. The export includes all records.</p>
+            <p>Review applicant details and approve or reject. Most recent submissions appear first.</p>
           </div>
         </div>
         <div class="table-wrap">
@@ -222,13 +280,14 @@ if ($loggedIn) {
                   <th>Ward</th>
                   <th>Institution</th>
                   <th>Admission No.</th>
-                  <th>National ID</th>
-                  <th>Voter card</th>
+                  <th>Status</th>
+                  <th>Action</th>
                   <th>Submitted</th>
                 </tr>
               </thead>
               <tbody>
                 <?php foreach ($applications as $a): ?>
+                  <?php $status = (string)($a['status'] ?: 'Pending'); $slug = strtolower($status); ?>
                   <tr>
                     <td class="ref"><?php echo h((string)$a['reference_no']); ?></td>
                     <td><?php echo h((string)$a['full_name']); ?></td>
@@ -239,8 +298,21 @@ if ($loggedIn) {
                     <td><?php echo h((string)$a['ward']); ?></td>
                     <td><?php echo h((string)$a['institution']); ?></td>
                     <td><?php echo h((string)$a['admission_number']); ?></td>
-                    <td><?php echo h((string)$a['national_id_file']); ?></td>
-                    <td><?php echo $a['voters_card_file'] ? h((string)$a['voters_card_file']) : '<span class="muted">—</span>'; ?></td>
+                    <td><span class="status-pill status-<?php echo h($slug); ?>"><?php echo h($status); ?></span></td>
+                    <td>
+                      <div class="row-actions">
+                        <form method="post" action="admin.php" class="inline-form">
+                          <input type="hidden" name="reference_no" value="<?php echo h((string)$a['reference_no']); ?>">
+                          <input type="hidden" name="status" value="Approved">
+                          <button type="submit" name="update_status" value="1" class="btn-mini btn-approve">Approve</button>
+                        </form>
+                        <form method="post" action="admin.php" class="inline-form">
+                          <input type="hidden" name="reference_no" value="<?php echo h((string)$a['reference_no']); ?>">
+                          <input type="hidden" name="status" value="Rejected">
+                          <button type="submit" name="update_status" value="1" class="btn-mini btn-reject">Reject</button>
+                        </form>
+                      </div>
+                    </td>
                     <td><?php echo h((string)$a['created_at']); ?></td>
                   </tr>
                 <?php endforeach; ?>

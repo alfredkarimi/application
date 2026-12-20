@@ -28,7 +28,8 @@ A simple PHP/MySQL web application for collecting Mukure Ward bursary applicatio
 ├── index.css       # Shared styling (form + admin panel)
 ├── index.js        # Form behavior, validation, submission, PDF download
 ├── submit.php      # Validates and saves application submissions
-├── admin.php       # Admin login, applicant table, Excel export
+├── admin_login.php # Standalone admin login page
+├── admin.php       # Admin dashboard, applicant table, approval, Excel export
 ├── config.php      # Database credentials + admin login settings
 ├── database.sql    # Database/table schema
 ├── uploads/        # Uploaded documents (protected from direct access)
@@ -54,7 +55,8 @@ A simple PHP/MySQL web application for collecting Mukure Ward bursary applicatio
 
 ## Admin Panel
 
-- URL: `/admin.php`
+- Login page: `/admin_login.php` (the grey top-left **Admin login** button opens this page)
+- After login, users are redirected to `/admin.php` to review applicants, approve/reject, and export records
 - Default starter credentials (change before live use):
   - Username: `admin`
   - Password: `Admin@12345`

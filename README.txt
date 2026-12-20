@@ -3,7 +3,8 @@ MUKURE WARD BURSARY APPLICATION - SETUP
 FILES
 - index.html, index.css, index.js: applicant-facing form and design.
 - submit.php: validates and saves submissions and uploaded documents.
-- admin.php: password-protected admin panel to view applicants and export Excel.
+- admin_login.php: standalone admin login page.
+- admin.php: password-protected admin dashboard to view applicants, approve/reject, and export Excel.
 - config.php: MySQL connection settings and admin login settings.
 - database.sql: creates the database and applications table.
 - uploads/: stores uploaded ID documents; direct web access is denied by .htaccess.
@@ -25,7 +26,8 @@ LIVE HOSTING
 Upload all files to a PHP-enabled hosting account, create a MySQL database and database user in the hosting control panel, import database.sql, then update config.php with the hosting database credentials. Ensure uploaded documents are stored outside the public web root where possible; otherwise retain server rules that deny direct access to uploads. Use HTTPS.
 
 ADMIN PANEL
-- Open /admin.php and sign in.
+- Open /admin_login.php (the top-left Admin login button) and sign in.
+- After login, you are redirected to /admin.php for applicants and approval.
 - Default starter credentials: username "admin", password "Admin@12345" (configured in config.php as a password hash).
 - Change ADMIN_USERNAME and ADMIN_PASSWORD_HASH in config.php before going live.
 - The "Export to Excel" button downloads an Excel-compatible .xls file containing all applicant records.

@@ -15,26 +15,15 @@ if ($action === 'logout') {
         setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
     }
     session_destroy();
-    header('Location: admin.php');
+    header('Location: admin_login.php');
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
-    $user = trim((string)($_POST['username'] ?? ''));
-    $pass = (string)($_POST['password'] ?? '');
-    $okUser = hash_equals(ADMIN_USERNAME, $user);
-    $okPass = defined('ADMIN_PASSWORD_HASH') && password_verify($pass, ADMIN_PASSWORD_HASH);
-    if ($okUser && $okPass) {
-        session_regenerate_id(true);
-        $_SESSION['admin_logged_in'] = true;
-        $_SESSION['admin_user'] = $user;
-        header('Location: admin.php');
-        exit;
-    }
-    $error = 'Invalid username or password.';
-}
-
 $loggedIn = !empty($_SESSION['admin_logged_in']);
+if (!$loggedIn) {
+    header('Location: admin_login.php');
+    exit;
+}
 $flash = '';
 $hasStatus = false;
 if ($loggedIn) {
@@ -192,37 +181,12 @@ if ($loggedIn) {
         <strong>Bursary Admin Panel</strong>
         <span class="header-subtitle">Review and export applicant records</span>
       </div>
-      <?php if ($loggedIn): ?>
-        <span class="secure-label"><span class="secure-dot"></span> Signed in as <?php echo h((string)($_SESSION['admin_user'] ?? 'admin')); ?></span>
-      <?php else: ?>
-        <span class="secure-label"><span class="secure-dot"></span> Administrator access</span>
-      <?php endif; ?>
+      <span class="secure-label"><span class="secure-dot"></span> Signed in as <?php echo h((string)($_SESSION['admin_user'] ?? 'admin')); ?></span>
     </div>
   </header>
 
   <main class="admin-shell">
-    <?php if (!$loggedIn): ?>
-      <div class="login-wrap">
-        <div class="login-card">
-          <p class="eyebrow intro-eyebrow" style="margin:0 0 10px">ADMINISTRATOR</p>
-          <h1>Sign in</h1>
-          <p>Sign in to view bursary applicants and export records to Excel.</p>
-          <?php if ($error): ?><div class="alert"><?php echo h($error); ?></div><?php endif; ?>
-          <form method="post" action="admin.php" autocomplete="off">
-            <div class="field">
-              <label for="username">Username <span>*</span></label>
-              <input type="text" id="username" name="username" required autocomplete="username">
-            </div>
-            <div class="field">
-              <label for="password">Password <span>*</span></label>
-              <input type="password" id="password" name="password" required autocomplete="current-password">
-            </div>
-            <button type="submit" name="login" value="1" class="btn btn-primary">Sign in to admin panel</button>
-          </form>
-          <p class="admin-note">Default starter login is set in <code>config.php</code>. Change the username and password hash before using this on a live server.</p>
-        </div>
-      </div>
-    <?php else: ?>
+
       <div class="admin-top">
         <div>
           <p class="eyebrow intro-eyebrow" style="margin:0 0 10px">APPLICATIONS</p>
@@ -321,7 +285,6 @@ if ($loggedIn) {
           <?php endif; ?>
         </div>
       </div>
-    <?php endif; ?>
   </main>
 </body>
 </html>

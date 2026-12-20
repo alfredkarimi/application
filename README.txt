@@ -1,4 +1,4 @@
-MUKURE WARD BURSARY APPLICATION - SETUP
+BURSARY APPLICATION - SETUP
 
 FILES
 - index.html, index.css, index.js: applicant-facing form and design.

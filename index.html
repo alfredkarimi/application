@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#163a5c">
   <meta name="description" content="Mukure Ward bursary application portal. Submit your education support application securely online.">
-  <title>Mukure Ward | Bursary Application</title>
+  <title>Bursary Application</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,6 +15,14 @@
 </head>
 <body>
   <div class="page-bg" aria-hidden="true"></div>
+  <div class="utility-bar">
+    <div class="utility-inner">
+      <a class="admin-login-link" href="admin.php">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/><rect x="15" y="10" width="7" height="8" rx="1.5"/><path d="M16.5 10V8.5a2 2 0 1 1 4 0V10"/></svg>
+        <span>Admin login</span>
+      </a>
+    </div>
+  </div>
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-mark" aria-hidden="true">
@@ -42,7 +50,7 @@
       </div>
       <div class="application-note">
         <div class="note-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg></div>
-        <div><strong>Before you begin</strong><span>Fields marked with <b>*</b> are mandatory. Have your National ID ready to upload.</span></div>
+        <div><strong>Before you begin</strong><span>Fields marked with <b>*</b> are mandatory.</span></div>
       </div>
     </section>
 
@@ -117,8 +125,8 @@
         </div>
         <div class="form-grid">
           <div class="field">
-            <label for="nameofinstitution">Name of institution <span>*</span></label>
-            <input type="text" id="nameofinstitution" name="institution" placeholder="e.g. Mukure Secondary School" required>
+            <label for="nameofinstitution">Institution <span>*</span></label>
+            <input type="text" id="nameofinstitution" name="institution" placeholder="e.g. Muragara High School" required>
           </div>
           <div class="field">
             <label for="AdmissionNumber">Admission number <span>*</span></label>
@@ -138,7 +146,7 @@
               <label for="nationalId">National ID</label>
               <span class="required-tag">Required</span>
             </div>
-            <p class="upload-desc">A clear copy of the applicant's National ID.</p>
+            <p class="upload-desc">A clear copy of National ID.</p>
             <div class="upload-control">
               <input type="file" id="nationalId" name="nationalId" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required>
               <span class="upload-hint">PDF, JPG or PNG · Maximum 5 MB</span>
@@ -181,7 +189,7 @@
     </section>
 
     <footer class="page-footer">
-      <span>Mukure Ward Bursary Application Portal</span>
+      <span>Ward Bursary Application Portal</span>
       <span class="footer-dot" aria-hidden="true">•</span>
       <span>Please ensure all details provided are accurate.</span>
     </footer>
